@@ -1,0 +1,18 @@
+{
+  "name": "nvf-erp-tienda-de-ejemplo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tienda de ejemplo conectada a NVF ERP (o a su sandbox) con nvf-erp-store-sdk.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "nvf-erp-store-sdk": "file:../.."
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}
