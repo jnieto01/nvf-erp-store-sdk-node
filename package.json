@@ -1,0 +1,35 @@
+{
+  "name": "nvf-erp-store-sdk",
+  "version": "0.1.0",
+  "description": "NVF ERP: conectar una tienda web propia (pedidos, pagos y mensajes firmados; productos, stock y precios).",
+  "license": "MIT",
+  "author": "NVF Solutions",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jnieto01/nvf-erp-store-sdk-node.git"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "types": "./index.d.ts",
+  "files": [
+    "src",
+    "index.d.ts",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "sideEffects": false,
+  "keywords": ["nvf-erp", "erp", "webhook", "ecommerce", "store"],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "dist": "mkdir -p dist && npm pack --pack-destination dist && cd dist && shasum -a 256 *.tgz > SHA256SUMS && cat SHA256SUMS"
+  }
+}
