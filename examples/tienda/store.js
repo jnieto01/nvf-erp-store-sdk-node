@@ -112,8 +112,18 @@ export class Store {
     }
   }
 
-  ping() {
-    return this.send('Prueba de conexión', () => this.client.ping());
+  /** ping() dice quién respondió: el sandbox de integraciones o NVF ERP. */
+  async ping() {
+    let mode;
+    const r = await this.send('Prueba de conexión', async () => {
+      mode = await this.client.ping();
+    });
+    if (r === 'ok') {
+      this.data.mode = mode;
+      this.log(mode === 'sandbox' ? 'Conectado al sandbox de NVF ERP (pruebas: nada llega a la empresa real)' : 'Conectado a NVF ERP');
+      this.save();
+    }
+    return r;
   }
 
   buy(sku, qty = '1') {

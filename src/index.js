@@ -1,5 +1,5 @@
 // NVF ERP: librería para conectar una tienda web propia (protocolo versión 1).
-// Guía del protocolo: https://<landing>/<país>/downloads/store-integration
+// Guía del protocolo: https://<landing>/<país>/integrations/web-store
 export { Client, fetchTransport } from './client.js';
 export { Receiver, MemoryStore } from './receiver.js';
 export { sign, signatureMatches, eventIdOf, randomEventId } from './signature.js';

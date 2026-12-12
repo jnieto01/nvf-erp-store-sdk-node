@@ -1,6 +1,6 @@
 import { RejectedError, TransportError, UnavailableError } from './errors.js';
 import { checkMessage, checkOrder, checkPayment, envelope } from './payload.js';
-import { HEADER_EVENT, HEADER_SIGNATURE, HEADER_TIMESTAMP, HEADER_VERSION, SDK_VERSION, TYPES, VERSION } from './protocol.js';
+import { HEADER_EVENT, HEADER_SIGNATURE, HEADER_TIMESTAMP, HEADER_VERSION, MODES, SDK_VERSION, TYPES, VERSION } from './protocol.js';
 import { checkEventId, eventIdOf, randomEventId, sign } from './signature.js';
 
 /**
@@ -80,7 +80,8 @@ export class Client {
    * el reloj del servidor están bien. Un solo intento, con un id nuevo cada vez.
    */
   async ping() {
-    await this.#deliver(randomEventId(), envelope(TYPES.PING, {}), 1);
+    const answer = await this.#deliver(randomEventId(), envelope(TYPES.PING, {}), 1);
+    return modeOf(answer);
   }
 
   /**
@@ -128,11 +129,13 @@ export class Client {
         'User-Agent': `nvf-erp-store-sdk-node/${SDK_VERSION}`,
       };
       try {
-        const status = await this.#transport(this.#url, headers, body, this.#timeoutMs);
+        // un transporte propio puede devolver solo el código (como en 0.1) o { status, body }
+        const res = await this.#transport(this.#url, headers, body, this.#timeoutMs);
+        const status = typeof res === 'number' ? res : res.status;
         lastStatus = status;
         lastError = undefined;
         if (status >= 200 && status < 300) {
-          return;
+          return typeof res === 'number' ? '' : String(res.body ?? '');
         }
         if (!retryable(status)) {
           throw new RejectedError(status, eventId);
@@ -148,6 +151,15 @@ export class Client {
       }
     }
     throw new UnavailableError(eventId, body, maxAttempts, lastStatus, lastError);
+  }
+}
+
+/** 'sandbox' si la respuesta lo dice ({"mode":"sandbox"}); si no, 'erp'. */
+function modeOf(answer) {
+  try {
+    return JSON.parse(answer)?.mode === MODES.SANDBOX ? MODES.SANDBOX : MODES.ERP;
+  } catch {
+    return MODES.ERP;
   }
 }
 
@@ -171,6 +183,7 @@ export async function fetchTransport(url, headers, body, timeoutMs) {
   } catch (e) {
     throw new TransportError(`Sin respuesta de NVF ERP: ${e?.cause?.code ?? e?.name ?? 'error'}`, { cause: e });
   }
-  await res.body?.cancel().catch(() => {});
-  return res.status;
+  // la respuesta es corta (vacía o {"mode":"sandbox"}): se leen hasta 4 KB
+  const answer = await res.text().catch(() => '');
+  return { status: res.status, body: answer.slice(0, 4096) };
 }

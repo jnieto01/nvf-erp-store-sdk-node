@@ -21,7 +21,7 @@ Node.js 22.12 o más nuevo. No tiene otras dependencias.
 
 ## Probarla con el sandbox
 
-1. **Entrar al sandbox.** En la guía para desarrolladores, «Probar antes de salir: el sandbox» → «Entrar al sandbox». Llega un enlace al correo; al abrirlo se ven la **dirección del webhook** y el **secreto**, que se muestra una sola vez.
+1. **Entrar al sandbox.** En la landing de NVF ERP, Integraciones › «Entrar al sandbox». Llega un enlace al correo; al abrirlo se ven la **dirección del webhook** y el **secreto**, que se muestra una sola vez.
 2. **Configurar la tienda.** Copiar `.env.example` como `.env` y completar `NVF_WEBHOOK_URL` y `NVF_WEBHOOK_SECRET` con esos datos.
 3. **Arrancarla:**
 
@@ -30,7 +30,7 @@ Node.js 22.12 o más nuevo. No tiene otras dependencias.
    npm start        # http://127.0.0.1:4840
    ```
 
-4. **«Probar conexión».** En el sandbox, «Avisos recibidos» muestra la prueba como aplicada.
+4. **«Probar conexión».** La tienda muestra «conectada al sandbox» (con la dirección y el secreto del canal real diría «conectada a NVF ERP»), y en el sandbox, «Avisos que recibió el ERP» muestra la prueba como aplicada.
 5. **Darle al sandbox la dirección de la tienda.** En el sandbox, «Dirección de la tienda para recibir cambios» es la dirección pública de la tienda seguida de `/nvf/push`:
    - **En un servidor web** con https público, por ejemplo `https://staging.mitienda.com/nvf/push`. Si se ejecuta desde un servidor web, no requiere el túnel: el túnel es solo para correrla en la computadora (local).
    - **En la computadora:** el sandbox no puede llegar a `127.0.0.1`. Hace falta un túnel que dé una dirección https pública, por ejemplo `cloudflared tunnel --url http://127.0.0.1:4840` (o `ngrok http 4840`). Se carga la dirección que imprime, seguida de `/nvf/push`. Para enviar avisos al sandbox (pedidos, pagos, mensajes) no hace falta túnel: solo para recibir.

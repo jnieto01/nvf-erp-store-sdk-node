@@ -7,14 +7,14 @@ Conecta una tienda web propia con [NVF ERP](https://nvfsolutions.com) usando el 
 
 No tiene dependencias ni paso de compilación. Requiere Node.js 22.12 o superior y se puede usar con `import` o con `require`. Trae tipos de TypeScript.
 
-La guía completa del protocolo, con cada campo, está en la landing de NVF ERP: Descargas › «Guía para desarrolladores».
+La guía completa del protocolo, con cada campo, está en la landing de NVF ERP: Integraciones › Tienda web propia. Ahí también está el sandbox de integraciones, para probar sin tocar datos reales.
 
 ## Instalar
 
 Desde el `.tgz` de Descargas (verificar su SHA-256 antes):
 
 ```sh
-npm install ./nvf-erp-store-sdk-0.1.0.tgz
+npm install ./nvf-erp-store-sdk-0.2.0.tgz
 ```
 
 ## Enviar al ERP
@@ -50,7 +50,7 @@ try {
 ```
 
 - `sendPayment({ id, orderId, status, currency, amount, fee, at })` y `sendMessage({ conversationId, id, body, ... })` funcionan igual.
-- `await nvf.ping()` prueba la conexión sin cambiar nada en el ERP.
+- `await nvf.ping()` prueba la conexión sin cambiar nada en el ERP y devuelve `'sandbox'` si respondió el sandbox de integraciones o `'erp'` si respondió NVF ERP. Sirve para mostrar «Conectado al sandbox» y no confundir la prueba con la tienda real.
 - El id de evento sale del contenido: el mismo pedido enviado dos veces lleva el mismo id y el ERP lo aplica una vez.
 - Se reintenta ante 408, 429, 5xx o falta de respuesta, con esperas de 2 s y 4 s. Con `{ maxAttempts: 1 }` no hay reintentos, para encolar por fuera.
 - Montos con decimales como texto (`'21.50'`). Un `21.5` de JavaScript se rechaza antes de enviar.

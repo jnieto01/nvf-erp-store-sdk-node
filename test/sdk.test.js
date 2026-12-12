@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import { inspect } from 'node:util';
 import { after, before, describe, test } from 'node:test';
 import {
+  fetchTransport,
   Client,
   InvalidNoticeError,
   MemoryStore,
@@ -103,13 +104,32 @@ describe('Client', () => {
 
   test('ping: un intento, sin cambiar nada, id nuevo cada vez', async () => {
     const { client, calls } = fake(200, 503, 401);
-    await client.ping();
+    assert.equal(await client.ping(), 'erp'); // el ERP responde 200 vacío
     assert.equal(calls[0].body, '{"type":"ping","data":{}}');
     await assert.rejects(client.ping(), UnavailableError);
     const e = await client.ping().catch((x) => x);
     assert.ok(e instanceof RejectedError && e.status === 401);
     assert.equal(calls.length, 3);
     assert.notEqual(calls[0].headers['X-NVF-Event-Id'], calls[1].headers['X-NVF-Event-Id']);
+  });
+
+  test('ping dice si respondió el sandbox; transportes de 0.1 (solo el código) siguen andando', async () => {
+    const answers = [{ status: 200, body: '{"mode":"sandbox"}' }, { status: 200, body: 'no es json' }, { status: 200 }, 200];
+    const client = new Client('https://erp.example/hook', 'whsec_x', { transport: async () => answers.shift(), sleep: async () => {} });
+    assert.equal(await client.ping(), 'sandbox');
+    assert.equal(await client.ping(), 'erp');
+    assert.equal(await client.ping(), 'erp');
+    assert.equal(await client.ping(), 'erp');
+  });
+
+  test('fetchTransport devuelve el código y el cuerpo', async (t) => {
+    const srv = createServer((req, res) => res.end('{"mode":"sandbox"}'));
+    await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
+    t.after(() => srv.close());
+    const r = await fetchTransport(`http://127.0.0.1:${srv.address().port}/`, {}, '{}', 2000);
+    assert.deepEqual(r, { status: 200, body: '{"mode":"sandbox"}' });
+    const client = new Client(`http://127.0.0.1:${srv.address().port}/`, 'whsec_x');
+    assert.equal(await client.ping(), 'sandbox');
   });
 
   test('revisa los datos antes de enviar', async () => {

@@ -74,7 +74,11 @@ export interface Message {
   [extra: string]: unknown;
 }
 
-export type Transport = (url: string, headers: Record<string, string>, body: string, timeoutMs: number) => Promise<number>;
+/** Devuelve el código HTTP o, para que ping() sepa el modo, el código y el cuerpo de la respuesta. */
+export type Transport = (url: string, headers: Record<string, string>, body: string, timeoutMs: number) => Promise<number | { status: number; body?: string }>;
+
+/** 'sandbox': respondió el sandbox de integraciones; 'erp': NVF ERP. */
+export type Mode = 'sandbox' | 'erp';
 
 export interface ClientOptions {
   /** Intentos por envío (1 = sin reintentos, para encolar afuera). Por defecto 3. */
@@ -93,8 +97,8 @@ export declare class Client {
   sendOrder(order: Order, eventId?: string): Promise<string>;
   sendPayment(payment: Payment, eventId?: string): Promise<string>;
   sendMessage(message: Message, eventId?: string): Promise<string>;
-  /** Prueba la conexión sin cambiar nada en el ERP. */
-  ping(): Promise<void>;
+  /** Prueba la conexión sin cambiar nada en el ERP. Dice si respondió el sandbox o el ERP. */
+  ping(): Promise<Mode>;
   send(type: string, data: Record<string, unknown>, eventId?: string): Promise<string>;
   resend(eventId: string, body: string): Promise<void>;
   static body(type: string, data: Record<string, unknown>): string;
@@ -177,4 +181,5 @@ export declare namespace Protocol {
   const ORDER_PAYMENTS: readonly OrderPayment[];
   const PAYMENT_STATUSES: readonly PaymentStatus[];
   const SDK_VERSION: string;
+  const MODES: { readonly SANDBOX: 'sandbox'; readonly ERP: 'erp' };
 }

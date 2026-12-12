@@ -57,6 +57,15 @@ test('arma el catálogo con lo que manda el ERP y vende con el SKU y el id del c
   assert.equal((await s.push('e5', 'order', { externalId: 'NO', status: 'shipped' })).status, 500);
 });
 
+test('«Probar conexión» dice si respondió el sandbox', async (t) => {
+  const s = await setup();
+  t.after(s.close);
+  s.store.client = new (await import('nvf-erp-store-sdk')).Client(hook, secret, { transport: async () => ({ status: 200, body: '{"mode":"sandbox"}' }) });
+  await s.post('/probar', {});
+  assert.equal(s.store.data.mode, 'sandbox');
+  assert.match(s.store.data.log[0].text, /sandbox/);
+});
+
 test('lo que no llega queda pendiente y se reenvía con el mismo id', async (t) => {
   let up = false;
   const s = await setup(() => (up ? 200 : 503));

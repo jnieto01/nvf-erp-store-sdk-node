@@ -24,7 +24,7 @@ form{display:inline-flex;gap:6px;margin:0}
 table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 6px;border-top:1px solid #eef1ef;vertical-align:top}
 .wrap{overflow-x:auto}.msg{margin:4px 0}.msg b{font-weight:600}
 </style></head><body>
-<header><h1>Tienda de ejemplo</h1><form method="post" action="/probar"><button class="alt">Probar conexión</button></form></header>
+<header><h1>Tienda de ejemplo${d.mode ? ` <small style="font-weight:400;font-size:13px;opacity:.8">· ${d.mode === 'sandbox' ? 'conectada al sandbox' : 'conectada a NVF ERP'}</small>` : ''}</h1><form method="post" action="/probar"><button class="alt">Probar conexión</button></form></header>
 <main>
 ${d.pending.length ? `<section><h2>Pendientes de enviar (${d.pending.length})</h2><p class="muted">El ERP no respondió. Se reenvían con el mismo id de evento, así no se cargan dos veces.</p><form method="post" action="/reenviar"><button>Reenviar ahora</button></form></section>` : ''}
 <section><h2>Catálogo</h2>
