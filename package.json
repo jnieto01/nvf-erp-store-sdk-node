@@ -1,6 +1,6 @@
 {
   "name": "nvf-erp-store-sdk",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "NVF ERP: conectar una tienda web propia (pedidos, pagos y mensajes firmados; productos, stock y precios).",
   "license": "MIT",
   "author": "NVF Solutions",

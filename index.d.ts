@@ -59,7 +59,17 @@ export interface Payment {
   amount?: Decimal;
   fee?: Decimal;
   at?: string;
+  /** Pago Móvil (Venezuela): el ERP lo busca en el banco antes de dar el pedido por pagado. */
+  mobile?: MobilePayment;
   [extra: string]: unknown;
+}
+
+/** Lo que el cliente informa de su Pago Móvil. Nunca su clave. */
+export interface MobilePayment {
+  /** el teléfono desde el que pagó: "0414-123.45.67" */
+  phone: string;
+  /** la referencia del banco (entera o sus últimos dígitos, de 4 a 20) */
+  reference: string;
 }
 
 export interface Message {

@@ -140,11 +140,19 @@ describe('Client', () => {
     await assert.rejects(client.sendOrder({ id: '1', currency: 'dólar' }), /currency/);
     await assert.rejects(client.sendOrder({ id: '1', lines: [{ qty: '1', unitPrice: 'diez' }] }), /lines\[0\]\.unitPrice/);
     await assert.rejects(client.sendPayment({ id: 'p' }), /status es obligatorio/);
+    // Pago Móvil: VES, el teléfono del pagador y la referencia del banco
+    const pm = { id: 'pm', status: 'approved', currency: 'VES', amount: '58.00' };
+    await assert.rejects(client.sendPayment({ ...pm, mobile: '123456' }), /payment\.mobile debe ser un objeto/);
+    await assert.rejects(client.sendPayment({ ...pm, currency: 'USD', mobile: { phone: '04141234567', reference: '123456' } }), /VES/);
+    await assert.rejects(client.sendPayment({ ...pm, mobile: { phone: '0414', reference: '123456' } }), /mobile\.phone/);
+    await assert.rejects(client.sendPayment({ ...pm, mobile: { phone: '04141234567', reference: '12' } }), /mobile\.reference/);
     await assert.rejects(client.sendMessage({ conversationId: 'c', id: 'm', body: ' ' }), /body/);
     await assert.rejects(client.send('order', { id: '1' }, 'con espacio'), /Id de evento/);
     await assert.rejects(client.send('order', { big: 'x'.repeat(1024 * 1024) }), /1 MB/);
     await client.sendOrder({ id: '1', total: 21, customer: null, notes: null });
-    assert.equal(calls.length, 1);
+    await client.sendPayment({ ...pm, mobile: { phone: '0414-123.45.67', reference: '123456' } });
+    assert.equal(calls.length, 2);
+    assert.deepEqual(JSON.parse(calls[1].body).data.mobile, { phone: '0414-123.45.67', reference: '123456' });
   });
 
   test('constructor: dirección, secreto y límites', () => {

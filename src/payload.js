@@ -54,6 +54,29 @@ export function checkPayment(p) {
   currency(p);
   amount(p, 'amount');
   amount(p, 'fee');
+  if (p.mobile != null) {
+    checkMobile(p);
+  }
+}
+
+// Pago Móvil (Venezuela): el teléfono desde el que pagó el cliente y la referencia del banco;
+// el ERP lo busca en el banco antes de darlo por pagado. Nunca la clave del cliente.
+function checkMobile(p) {
+  const m = p.mobile;
+  if (typeof m !== 'object' || Array.isArray(m)) {
+    throw new TypeError('payment.mobile debe ser un objeto con phone y reference');
+  }
+  if (p.currency != null && String(p.currency).toUpperCase() !== 'VES') {
+    throw new TypeError('payment.mobile: el Pago Móvil se cobra en VES');
+  }
+  const phone = typeof m.phone === 'string' ? m.phone.replace(/\D/g, '') : '';
+  if (phone.length < 10 || phone.length > 13) {
+    throw new TypeError('payment.mobile.phone: el teléfono del pagador, como "0414-123.45.67"');
+  }
+  const ref = typeof m.reference === 'string' ? m.reference.replace(/\D/g, '') : '';
+  if (ref.length < 4 || ref.length > 20) {
+    throw new TypeError('payment.mobile.reference: la referencia del banco, de 4 a 20 dígitos');
+  }
 }
 
 export function checkMessage(m) {

@@ -35,7 +35,7 @@ export const ORDER_PAYMENTS = Object.freeze(['pending', 'paid', 'refunded']);
 export const PAYMENT_STATUSES = Object.freeze(['approved', 'pending', 'refunded', 'rejected']);
 
 /** Versión de esta librería (va en el User-Agent). */
-export const SDK_VERSION = '0.2.0';
+export const SDK_VERSION = '0.3.0';
 
 /** Lo que devuelve ping(): el sandbox de integraciones lo dice en su respuesta; el ERP, no. */
 export const MODES = Object.freeze({ SANDBOX: 'sandbox', ERP: 'erp' });

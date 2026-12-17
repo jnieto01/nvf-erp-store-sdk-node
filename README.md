@@ -55,6 +55,25 @@ try {
 - Se reintenta ante 408, 429, 5xx o falta de respuesta, con esperas de 2 s y 4 s. Con `{ maxAttempts: 1 }` no hay reintentos, para encolar por fuera.
 - Montos con decimales como texto (`'21.50'`). Un `21.5` de JavaScript se rechaza antes de enviar.
 
+## Pago Móvil (Venezuela)
+
+Si el cliente paga con Pago Móvil desde la app de su banco, la tienda informa el teléfono desde el que pagó y la referencia. El ERP busca ese pago en el banco de la empresa (Mercantil conectado en Medios de pago) y recién entonces da el pedido por pagado. La tienda nunca pide ni envía la clave del cliente.
+
+```js
+await nvf.sendPayment({
+  id: 'pm-1001',
+  orderId: '1001',
+  status: 'approved',
+  currency: 'VES',
+  amount: '580.00',
+  mobile: { phone: '0414-123.45.67', reference: '123456' },  // la referencia entera o sus últimos dígitos
+});
+```
+
+- El pedido queda «pendiente» hasta que el banco confirma el pago. Si el banco no lo muestra en 30 minutos, en Ventas › Pagos aparece «Sin confirmar».
+- Una referencia confirma un solo pago, en la tienda o en una caja. Si la misma referencia se repite para otro pedido, ese pedido no se da por pagado.
+- Cuando el banco lo confirma, el ERP avisa a la tienda con un `order` que trae `payment: 'paid'`.
+
 ## Recibir del ERP
 
 En el canal, «Dirección de la tienda para recibir cambios» es la URL de la tienda que recibe los avisos.
@@ -71,7 +90,7 @@ export const POST = receiver.fetchHandler(async (notice) => {
     case 'stock':   await db.stock.set(notice.data.sku, notice.data.qty); break;
     case 'price':   await db.price.set(notice.data.sku, notice.data.price); break;
     case 'product': await db.product.upsert(notice.data); break;  // active: false = fuera del canal
-    case 'order':   await db.order.status(notice.data.externalId, notice.data.status); break;
+    case 'order':   await db.order.status(notice.data.externalId, notice.data.status, notice.data.payment); break;  // payment: 'paid' = el banco confirmó el Pago Móvil
     case 'message': await email.reply(notice.data.conversationExternalId, notice.data.body); break;
   }
 }, miTablaDeEventos);
