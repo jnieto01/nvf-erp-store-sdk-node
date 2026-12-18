@@ -75,6 +75,7 @@ export class Store {
         const o = this.data.orders[data.externalId];
         if (!o) throw new Error(`pedido desconocido ${data.externalId}`); // 500: el ERP reintenta
         Object.assign(o, { status: data.status, number: data.number, invoice: data.invoice ?? o.invoice, tracking: data.tracking ?? o.tracking });
+        if (data.payment === 'paid') o.payment = 'paid'; // el banco confirmó el Pago Móvil que informó la tienda
         this.log(`Pedido ${data.externalId}: ${data.status} (${data.number})`);
         break;
       }

@@ -4,6 +4,7 @@
 
 - Pago Móvil (Venezuela): `sendPayment` acepta `mobile: { phone, reference }` y lo revisa antes de enviar (moneda VES, teléfono, referencia de 4 a 20 dígitos). El ERP verifica el pago en el banco antes de dar el pedido por pagado.
 - Los avisos `order` del ERP pueden traer `payment: 'paid'` cuando el banco confirmó el pago.
+- Tienda de ejemplo 0.3.0: trae la librería 0.3.0 y marca pagado el pedido cuando el ERP avisa `payment: 'paid'`.
 
 ## 0.2.0
 
